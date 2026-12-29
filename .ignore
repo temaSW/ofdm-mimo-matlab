@@ -1,0 +1,7 @@
+# Local artifacts and historical docs; search these explicitly with --no-ignore.
+/results/
+/data/
+/scratch/
+/.obsidian/
+/docs/archive/
+*.mex*

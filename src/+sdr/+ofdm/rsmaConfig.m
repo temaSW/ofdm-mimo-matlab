@@ -1,0 +1,9 @@
+function cfg = rsmaConfig()
+%RSMACONFIG Two-user one-layer RSMA resource-grid model (no radio I/O).
+cfg = struct('Name',"ofdm_rsma_model",'Mode',"simulation",'Seed',73);
+h = [1 .25+.1j;.2-.15j .9];
+cfg.RSMA = struct('Channel',repmat(reshape(h,1,2,2),52,1,1), ...
+    'TotalGridPower',1,'NoiseVariance',[.01 .01], ...
+    'PowerSearchSteps',50,'MinRelativeSingularValue',1e-10, ...
+    'NumSymbols',200);
+end

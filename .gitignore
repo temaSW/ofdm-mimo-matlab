@@ -1,0 +1,37 @@
+# Generated measurements and run artifacts (create directories only when needed).
+/results/
+/data/
+/scratch/
+
+# MATLAB autosave, compiler and Simulink artifacts.
+*.asv
+*.m~
+*.autosave
+*.mex*
+*.slxc
+slprj/
+codegen/
+matlab_crash_dump*
+java.log*
+
+# Machine-specific settings and secrets.
+*.local.m
+*.local.json
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Local Obsidian workspace state.
+.obsidian/
+
+# Local captures, native binaries and deployment profiles.
+*.mat
+*.iq
+*.i16
+*.dll
+*.exe
+*.bin
+*.log
+__pycache__/

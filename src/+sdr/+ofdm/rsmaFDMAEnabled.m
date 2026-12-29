@@ -1,0 +1,13 @@
+function yes=rsmaFDMAEnabled(c)
+%RSMAFDMAENABLED Opt-in only for the three-owner adaptive PHY.
+yes=false;
+if ~isfield(c,'Fast') || ~isfield(c.Fast,'RSMAFDMA'), return; end
+validateattributes(c.Fast.RSMAFDMA,{'logical'},{'scalar'});
+yes=c.Fast.RSMAFDMA;
+if ~yes, return; end
+assert(c.Name=="ofdm_rsma_live" && isfield(c,'RSMA') && isfield(c.RSMA,'Goodput') ...
+    && sdr.ofdm.muFastEmbeddedCSI(c) && c.Fast.FeedbackCopies==1 ...
+    && ismember(c.NumDataSymbols,[32 256]) && c.SampleRateHz==1e6 && c.Fast.BlockSamples==4096 ...
+    && c.Fast.Live.Enabled && c.Fast.GrantTagVersion==1 && c.MU.CSIQuantizationBits==8, ...
+    'sdr:ofdm:FDMAProfile','FDMA requires adaptive embedded RSMA Live.');
+end

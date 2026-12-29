@@ -1,0 +1,6 @@
+function settings = muFastReadinessConfig()
+%MUFASTREADINESSCONFIG Bounded observed CRC/PHY readiness before any radio I/O.
+settings = struct('MaxSeconds',45,'MaxProbes',512, ...
+    'MinStableSeconds',2,'MinConsecutive',8,'GapSeconds',.025, ...
+    'MaxCRCCallSeconds',.002,'MaxPHYSeconds',.025);
+end
