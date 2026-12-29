@@ -16,14 +16,17 @@ arguments
     opt.ComputeThreads (1,1) double {mustBeInteger,mustBeInRange(opt.ComputeThreads,1,64)}=2
     opt.UplinkFrequencyHz (1,1) double {mustBeReal}=2462e6
     opt.Mode (1,1) string {mustBeMember(opt.Mode,["simulation","pluto"])}="simulation"
-    opt.RadioProfile (1,1) string=""
+    opt.RadioProfile=""
 end
 pairs=sdr.ofdm.rsmaFDMACarriers();
 mustBeMember(opt.UplinkFrequencyHz,pairs(:,2));
 base=sdr.ofdm.muFastThreeRadioConfig();
-if opt.Mode=="pluto"
-    % The external deployment contains a measured profile and both runtime trees.
-    path=opt.RadioProfile;
+if opt.Mode=="pluto" && isstruct(opt.RadioProfile)
+    % The lab menu has already resolved the radio roles and the runtime.
+    base=opt.RadioProfile.cfg;
+    root=string(opt.RadioProfile.Root);
+elseif opt.Mode=="pluto"
+    path=string(opt.RadioProfile);
     if path=="", path=string(getenv('SDR_FDMA_PROFILE')); end
     assert(strlength(path)>0 && isfile(path),'sdr:ofdm:FDMAProfile', ...
         'Set SDR_FDMA_PROFILE to the qualified three-radio MAT file before selecting RF.');

@@ -17,6 +17,6 @@ if isfile(cache)
     profile = strtrim(fileread(cache,'Encoding','UTF-8'));
     if isfile(profile), return; end
 end
-error('sdr:LabProfile', ...
-    'Скопируйте папку E316 из комплекта стенда рядом с setup.m и повторите запуск.');
+% A fresh checkout builds its own profile in memory.
+profile = '';
 end

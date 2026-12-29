@@ -4,7 +4,7 @@ arguments
     opt.DataSymbols (1,1) double {mustBeMember(opt.DataSymbols,[32 256])}=32
     opt.AsyncUSB (1,1) logical=true
     opt.ContinuousUE (1,1) logical=false
-    opt.RadioProfile (1,1) string=""
+    opt.RadioProfile=""
     opt.Adaptation (1,1) double {mustBeMember(opt.Adaptation,[1 2 3])}=1
     opt.ProfileUE1Prefix (1,1) logical=false
     opt.ProfileUE2SIC (1,1) logical=false
@@ -106,7 +106,7 @@ ticker=timer('ExecutionMode','fixedSpacing','Period',refreshSeconds,'TimerFcn',@
 fig.CloseRequestFcn=@closeWindow;
 fig.DeleteFcn=@dispose;
 resetView();
-if opt.RadioProfile~=""
+if isstruct(opt.RadioProfile) || string(opt.RadioProfile)~=""
     source.Value='RF · 3 SDR';
     changeMode([],[]);
 end

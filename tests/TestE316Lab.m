@@ -23,12 +23,28 @@ classdef TestE316Lab < matlab.unittest.TestCase
 
         function missingKitAndLegacyCheckout(t)
             [root,~,cfg] = profileFolders(t);
-            t.verifyError(@()sdr.e316Profile(root),'sdr:LabProfile');
+            t.verifyEmpty(sdr.e316Profile(root));
             legacy = fullfile(root,'профиль E316.mat');
             save(legacy,'cfg')
             mkdir(fullfile(root,'results'));
             writelines(string(legacy),fullfile(root,'results','e316.local.txt'),Encoding="UTF-8");
             t.verifyEqual(sdr.e316Profile(root),legacy);
+        end
+
+        function unrelatedUSBEntriesAreNeverAssigned(t)
+            entries = {'not-a-radio','0000000000000001','0000000000000002'};
+            for mode = ["ofdm","fdd","mimo","mu","rsma"]
+                t.verifyError(@()sdr.e316Radios(char(mode),entries),'sdr:LabRadios');
+            end
+        end
+
+        function corruptArchiveIsRejectedBeforeExtraction(t)
+            tmp = t.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+            root = char(tmp.Folder);
+            archive = fullfile(root,'broken.zip');
+            writelines("invalid",archive);
+            t.verifyError(@()sdr.e316Runtime(root,root,archive),'sdr:LabModule');
+            t.verifyEmpty(dir(fullfile(root,'win64-*')));
         end
 
         function labUsesRoleAssignments(t)
