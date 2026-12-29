@@ -78,8 +78,19 @@ disp(q.metrics)
 
 ## Потоковые модели с MEX
 
-Выполните [подготовку MATLAB и сборку обоих MEX](README.md#подготовка).
-Пропустите поиск по USB и ввод серийных номеров.
+Если модули из комплекта стенда уже установлены, переходите к выбору модели.
+Для самостоятельной сборки нужны C++17 и Communications Toolbox Support
+Package for Analog Devices ADALM-PLUTO Radio с libiio. Выберите компилятор
+через `mex -setup C++` и выполните
+
+```matlab
+cc = "";
+sdr.buildNativeTransport(CompilerPath=cc);
+sdr.buildNativeTransport(Component="nativeUSBTrace",CompilerPath=cc);
+```
+
+Для MinGW с `MW_MINGW64_LOC` замените первую строку на
+`cc = fullfile(getenv('MW_MINGW64_LOC'),'bin','g++.exe');`.
 
 - **MIMO 2×2** в модели — `app = ofdmMIMOLive(sdr.ofdm.mimoRealtimeConfig(),RememberSettings=false);`
 - **RSMA MockIQ** — возьмите `c` из примера DATA 256. Подготовка десяти
