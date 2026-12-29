@@ -27,20 +27,47 @@ classdef TestPortableExamples < matlab.unittest.TestCase
             t.verifyEqual(result.metrics.FeedbackAccepted,6);
         end
 
+        function sharedTelemetryUsesProvidedFolder(t)
+            tmp = t.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+            tx = sdr.ofdm.rsmaSpeedLiveMap(tmp.Folder,0,2,true);
+            rx = sdr.ofdm.rsmaSpeedLiveMap(tmp.Folder,0,2,false);
+            frames = struct('Start',100,'Ticks',[0 100;0 200],'MCS',ones(2,3), ...
+                'AgeSeconds',[0 0],'Source',[0 1],'Depth',zeros(2), ...
+                'Accepted',true(2),'UserBits',[100 200;300 400],'Rebuilt',[0 0]);
+            tx.frame(frames,1);
+            tx.frame(frames,2);
+            ack = struct('StatusSequence',1,'State',[2 2]);
+            tx.report(2,{ack,ack},220);
+            view = rx.read(1);
+            t.verifyEqual(view.Ack,[1 1]);
+            t.verifyEqual(view.Bits,[100 200;0 0]);
+            rx.stop();
+            t.verifyTrue(tx.stopping());
+        end
+
         function continuousProfileWithoutDeployment(t)
             old = getenv('SDR_FDMA_PROFILE');
             t.addTeardown(@()setenv('SDR_FDMA_PROFILE',old));
             setenv('SDR_FDMA_PROFILE','');
             c = sdr.ofdm.rsmaFDMARadioConfig(DataSymbols=256,PipelineDepth=3, ...
                 GroupedData=true,IndependentBS=true,ContinuousUE=true, ...
-                DurationSeconds=1,ComputeThreads=1);
+                ProtectPrivate=true,BalanceCommon=true,DurationSeconds=3,ComputeThreads=1);
             t.assertEqual(c.Mode,"simulation");
+            t.verifyEqual(sdr.ofdm.rsmaFrameLayout(c).WireVersion,10);
+            t.verifyTrue(c.Fast.EarlyCSIOrder);
+            t.verifyEqual(c.RSMA.Goodput.BLERSymbols,256);
             t.verifyFalse(sdr.ofdm.rsmaFDMAQualifiedIDs([c.Fast.Nodes.Devices.RadioID]));
             t.verifyError(@()sdr.ofdm.rsmaFDMARadioConfig(Mode="pluto"), ...
                 'sdr:ofdm:FDMAProfile');
             q = sdr.ofdm.rsmaLiveModel(c,10);
             t.verifyEqual(q.metrics.CSI,[4 4]);
+            t.verifyEqual(q.metrics.Status,[9 9]);
             t.verifyGreaterThan(q.metrics.UserBits,[0 0]);
+            c.Fast.UseNativeMock = true;
+            c.Fast.MockIQ = true;
+            sdr.ofdm.rsmaLiveValidate(c);
+            profiles = sdr.ofdm.muFastOwnerProfiles(c);
+            t.verifyEqual(arrayfun(@(p) p.Native.Mock,profiles),ones(size(profiles)));
         end
     end
 end
