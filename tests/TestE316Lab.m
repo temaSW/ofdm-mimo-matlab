@@ -1,6 +1,36 @@
 classdef TestE316Lab < matlab.unittest.TestCase
     %TESTE316LAB Exercise viewer setup without USB, workers or RF.
     methods (Test)
+        function sharedKitWorksAcrossCleanExtractions(t)
+            [root,local,cfg] = profileFolders(t);
+            first = fullfile(root,'first');
+            second = fullfile(root,'fresh ZIP');
+            mkdir(first); mkdir(second);
+            shared = fullfile(local,'ofdm-mimo-matlab','E316','e316.mat');
+            mkdir(fileparts(shared));
+            save(shared,'cfg')
+            t.verifyEqual(sdr.e316Profile(first),shared);
+            t.verifyEqual(sdr.e316Profile(second),shared);
+            t.verifyFalse(isfolder(fullfile(second,'results')));
+
+            portable = fullfile(second,'E316','e316.mat');
+            mkdir(fileparts(portable));
+            save(portable,'cfg')
+            t.verifyEqual(sdr.e316Profile(second),portable);
+            setenv('SDR_FDMA_PROFILE',shared);
+            t.verifyEqual(sdr.e316Profile(second),shared);
+        end
+
+        function missingKitAndLegacyCheckout(t)
+            [root,~,cfg] = profileFolders(t);
+            t.verifyError(@()sdr.e316Profile(root),'sdr:LabProfile');
+            legacy = fullfile(root,'профиль E316.mat');
+            save(legacy,'cfg')
+            mkdir(fullfile(root,'results'));
+            writelines(string(legacy),fullfile(root,'results','e316.local.txt'),Encoding="UTF-8");
+            t.verifyEqual(sdr.e316Profile(root),legacy);
+        end
+
         function labUsesRoleAssignments(t)
             [file,cfg] = makeProfile(t);
             ids = [cfg.Fast.Nodes.Devices.RadioID];
@@ -64,6 +94,19 @@ classdef TestE316Lab < matlab.unittest.TestCase
             t.verifyEqual(app.Adaptation.Value,1);
         end
     end
+end
+
+function [root,local,cfg] = profileFolders(t)
+tmp = t.applyFixture(matlab.unittest.fixtures.TemporaryFolderFixture);
+root = char(tmp.Folder);
+local = fullfile(root,'user settings');
+oldLocal = getenv('LOCALAPPDATA');
+oldProfile = getenv('SDR_FDMA_PROFILE');
+t.addTeardown(@()setenv('LOCALAPPDATA',oldLocal));
+t.addTeardown(@()setenv('SDR_FDMA_PROFILE',oldProfile));
+setenv('LOCALAPPDATA',local);
+setenv('SDR_FDMA_PROFILE','');
+cfg = sdr.ofdm.muFastThreeRadioConfig();
 end
 
 function [file,cfg] = makeProfile(t)

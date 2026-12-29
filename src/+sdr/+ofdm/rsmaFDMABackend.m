@@ -11,4 +11,13 @@ assert(sdr.ofdm.rsmaFDMAQualifiedIDs([nodes.Devices.RadioID]) ...
 file=fullfile(c.Fast.RuntimeRoot,'fdma-backend.json');
 assert(isfile(file),'sdr:ofdm:FDMABackend','Missing FDMA deployment hashes in the selected runtime.');
 identity=jsondecode(fileread(file));
+% Resolve portable entries beside this manifest. Keep legacy absolute paths
+% and all qualification hashes intact for the checks in muFastULConfig.
+for k=1:numel(identity.RuntimeDLLs)
+    path=identity.RuntimeDLLs(k).Path;
+    parts=regexp(path,'^(MinGW64|compiler)/([A-Za-z0-9._+-]+\.dll)$','tokens','once');
+    if ~isempty(parts)
+        identity.RuntimeDLLs(k).Path=char(fullfile(fileparts(file),parts{1},parts{2}));
+    end
+end
 end

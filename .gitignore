@@ -27,6 +27,7 @@ Thumbs.db
 .obsidian/
 
 # Local captures, native binaries and deployment profiles.
+/E316/
 *.mat
 *.iq
 *.i16

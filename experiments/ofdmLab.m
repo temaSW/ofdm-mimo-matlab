@@ -19,19 +19,10 @@ if mode==""
     mode = modes(idx);
 end
 
-% Remember only a profile chosen in the file dialog, local to this checkout.
-root = fileparts(fileparts(mfilename('fullpath')));
-cache = fullfile(root,'results','e316.local.txt');
 profile = opt.Profile;
-if profile=="", profile = string(getenv('SDR_FDMA_PROFILE')); end
-if profile=="" && isfile(cache), profile = strip(string(fileread(cache,'Encoding','UTF-8'))); end
-picked = false;
-if ~isfile(profile) && opt.Profile==""
-    if opt.Visible=="off", error('sdr:LabProfile','A stand profile is required.'); end
-    [file,folder] = uigetfile('*.mat','Выберите профиль стенда E316');
-    if isequal(file,0), return; end
-    profile = string(fullfile(folder,file));
-    picked = true;
+if profile==""
+    root = fileparts(fileparts(mfilename('fullpath')));
+    profile = string(sdr.e316Profile(root));
 end
 assert(isfile(profile),'sdr:LabProfile','Stand profile not found.');
 [ok,info] = fileattrib(profile);
@@ -46,10 +37,6 @@ owners = [nodes.Devices.OwnerID];
 bs = nodes.Devices(owners==nodes.BSOwnerID).RadioID;
 ue = nodes.Devices(owners==nodes.UEs(1).OwnerID).RadioID;
 sdr.installE316Modules(fileparts(profile));
-if picked
-    if ~isfolder(fileparts(cache)), mkdir(fileparts(cache)); end
-    writelines(profile,cache,Encoding="UTF-8");
-end
 
 switch mode
     case "rsma"
