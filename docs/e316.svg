@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1240" height="288" viewBox="0 0 1240 288" role="img" aria-labelledby="title description">
+  <title id="title">Подключение восьми антенн к трём ANTSDR E316</title>
+  <desc id="description">На 6118 и 6114 подключите RX1 и TX/RX1. На 6117 подключите RX1, TX/RX1, RX2 и TX/RX2. Разъёмы сгруппированы по каналам.</desc>
+  <defs>
+    <g id="antenna">
+      <path d="M-8 92a8 8 0 0 1 16 0l3 64h-22Z" fill="#24374a"/>
+      <path d="M-3 92l-2 57" fill="none" stroke="#64788b" stroke-width="3" stroke-linecap="round"/>
+      <rect x="-13" y="153" width="26" height="23" rx="4" fill="#14293b"/>
+      <path d="M-10 159h20m-20 6h20" stroke="#516578" stroke-width="2"/>
+      <rect x="-10" y="176" width="20" height="22" rx="2" fill="#dca349" stroke="#855c22" stroke-width="2"/>
+      <path d="M-5 178v16M1 178v16" stroke="#ffdc8a" stroke-width="3"/>
+      <path d="M-11 192h22l10 18-10 18h-22l-10-18Z" fill="#edb955" stroke="#825b28" stroke-width="2"/>
+      <circle cy="210" r="13" fill="#24374a"/>
+      <path d="M-6 210l4 4 8-9" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="open-port">
+      <path d="M-11 192h22l10 18-10 18h-22l-10-18Z" fill="#f2f5f8" stroke="#94a5b6" stroke-width="2"/>
+      <circle cy="210" r="12" fill="#fff" stroke="#94a5b6" stroke-width="2"/>
+      <path d="M-5 210h10" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g id="enclosure">
+      <rect x="1" y="1" width="398" height="282" rx="16" stroke="#bacad7" stroke-width="2" fill="#fff"/>
+      <path d="M2 194h396v73a15 15 0 0 1-15 15H17a15 15 0 0 1-15-15Z" fill="#eff4f8"/>
+      <path d="M2 194h396m-198 12v60" fill="none" stroke="#c7d4df" stroke-width="2"/>
+      <g text-anchor="middle" fill="#182e42" font-size="21" font-weight="bold">
+        <text x="46" y="261">RX1</text>
+        <text x="140" y="261">TX/RX1</text>
+        <text x="246" y="261">RX2</text>
+        <text x="340" y="261">TX/RX2</text>
+      </g>
+    </g>
+    <path id="bar" d="M0 64V16A16 16 0 0 1 16 0h368a16 16 0 0 1 16 16v48Z"/>
+    <g id="ue">
+      <use xlink:href="#enclosure"/>
+      <use xlink:href="#bar" fill="#08645f"/>
+      <text x="23" y="42" font-size="28" font-weight="bold" fill="#fff">UE</text>
+      <text x="377" y="40" font-size="22" text-anchor="end" fill="#fff">2 антенны</text>
+      <use xlink:href="#antenna" x="46"/>
+      <use xlink:href="#antenna" x="140"/>
+      <use xlink:href="#open-port" x="246"/>
+      <use xlink:href="#open-port" x="340"/>
+      <text x="293" y="141" font-size="21" text-anchor="middle" fill="#50657a">свободны</text>
+      <path d="M246 173v-16h94v16" fill="none" stroke="#94a5b6" stroke-width="2"/>
+    </g>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <g id="radio-6118" transform="translate(2 2)">
+      <use xlink:href="#ue"/>
+      <text x="82" y="42" font-size="28" font-weight="bold" fill="#fff">№ 6118</text>
+    </g>
+    <g id="radio-6117" transform="translate(420 2)">
+      <use xlink:href="#enclosure"/>
+      <use xlink:href="#bar" fill="#1e4172"/>
+      <text x="23" y="42" font-size="28" font-weight="bold" fill="#fff">BS</text>
+      <text x="82" y="42" font-size="28" font-weight="bold" fill="#fff">№ 6117</text>
+      <text x="377" y="40" font-size="22" text-anchor="end" fill="#fff">4 антенны</text>
+      <use xlink:href="#antenna" x="46"/>
+      <use xlink:href="#antenna" x="140"/>
+      <use xlink:href="#antenna" x="246"/>
+      <use xlink:href="#antenna" x="340"/>
+    </g>
+    <g id="radio-6114" transform="translate(838 2)">
+      <use xlink:href="#ue"/>
+      <text x="82" y="42" font-size="28" font-weight="bold" fill="#fff">№ 6114</text>
+    </g>
+  </g>
+</svg>
