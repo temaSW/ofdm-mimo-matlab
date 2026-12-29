@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Match the byte-for-byte source checked by the qualified Windows backend.
+src/+sdr/nativeTransport.cpp text eol=crlf

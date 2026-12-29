@@ -1,86 +1,28 @@
-# OFDM, MIMO и RSMA в MATLAB
+# OFDM, MIMO и RSMA на SDR в MATLAB
 
-**MATLAB R2024b, Windows x64.** Установите Communications Toolbox и Signal
-Processing Toolbox с их зависимостями. Для LDPC и тестов нужен 5G Toolbox. Радио для примеров не нужно.
+Подключите SDR по USB к одному ПК. Профиль ANTSDR — E316 Rev.C,
+прошивка `v0.38-dirty`, native IIO (в коде `"pluto"`).
+Окна открываются без передачи.
 
-Распакуйте **Code → Download ZIP** или выполните `gh repo clone temaSW/ofdm-mimo-matlab`.
-Откройте в MATLAB папку с [setup.m](setup.m). В начале сеанса выполните `setup`.
-
-## OFDM (SISO)
-
-```matlab
-setup
-report = sdr.checkEnvironment();
-cfg = sdr.ofdm.config();
-siso = sdr.runExperiment(@ofdmBench,cfg);
-disp(siso.output.metrics)
-sdr.ofdm.plotDiagnostics(siso.output,cfg);
-```
-
-С исходными настройками `Frames = 5`, `BER = 0`. Чтобы увидеть влияние шума,
-задайте `cfg.Simulation.SNRdB = 15;` и повторите последние три строки.
-
-## MIMO 2×2 с обратной связью
-
-```matlab
-cfg = sdr.ofdm.mimoConfig();
-mimo = sdr.runExperiment(@ofdmMIMOBench,cfg,SaveResults=true);
-disp(mimo.output.metrics)
-disp(mimo.output.history)
-disp(mimo.artifactPath)
-```
-
-Ожидайте `PayloadsDelivered = 5` из 6 пакетов и `FeedbackAccepted = 6` ответов.
-`SaveResults=true` пишет конфигурацию, исходники и результат в `results/`.
-
-## RSMA FDMA с двумя абонентами
-
-**ContinuousUE, DATA 256, формат v10.** Включены защита двух индивидуальных
-потоков и перераспределение долей общего потока между абонентами.
-
-```matlab
-c = sdr.ofdm.rsmaFDMARadioConfig(DataSymbols=256,PipelineDepth=3, ...
-    GroupedData=true,IndependentBS=true,ContinuousUE=true, ...
-    ProtectPrivate=true,BalanceCommon=true,DurationSeconds=3,ComputeThreads=1);
-q = sdr.ofdm.rsmaLiveModel(c,10);
-disp(q.metrics)
-```
-
-За 10 циклов IQ-модели ожидайте `CSI = [4 4]` и `Status = [9 9]`.
-`UserBits` показывает доставленные биты по абонентам.
-Для отдельной проверки базовой станции без MEX выполните
-`bs = ofdmRSMAIndependentBSBench(c); disp(bs.metrics)`.
-
-## Другие модели
-
-| Задача | Команда MATLAB |
+| Режим | Подключение антенн |
 | --- | --- |
-| Адаптация модуляции | `a = ofdmAdaptiveBench(sdr.ofdm.adaptiveConfig());` |
-| MU-MIMO, взаимный канал TDD | `t = ofdmMUTDDBench(sdr.ofdm.muConfig());` |
-| MU-MIMO, отчёты о канале в FDD | `f = ofdmMUFDDBench(sdr.ofdm.muFDDConfig());` |
-| Быстрый цикл FDD | `u = ofdmMUFastBench(sdr.ofdm.muFastConfig());` |
-| Один кадр RSMA без LDPC | `r = ofdmRSMAOFDMBench(sdr.ofdm.rsmaOFDMConfig());` |
+| OFDM, один Pluto или E316 | TX и RX одного радио |
+| SISO FDD, два E316 | TX1 и RX1 на каждом |
+| MIMO 2×2, два E316 | DATA от A (TX1, TX2) к B (RX1, RX2), ответ от B (TX1) к A (RX1) |
+| MU-MIMO или RSMA, три E316 | Базовая станция (BS) с 2 TX и 2 RX, у каждого абонента (UE1, UE2) TX1 и RX1 |
 
-В `t.metrics` и `f.metrics` ожидайте `PayloadsDelivered = [3 3]`, в `r.metrics` —
-`Valid = [1 1]`.
+**Примеры для антенн.** До старта сверьте частоты и усиления.
+Для прямого кабеля нужен профиль `"cable"`, TX gain ≤ −40 дБ и цифровой пик ≤ 0,2.
 
-## Окна без радио
+## Подготовка
 
-**Старт** запускает модель, **Стоп** завершает сеанс. Пауза фиксирует просмотр.
-
-| Режим | Команда MATLAB |
-| --- | --- |
-| OFDM | `app = ofdmLive(Source="simulation",Adaptive=false);` |
-| MU-MIMO | `app = ofdmMUFastLive();` |
-| RSMA FDMA | `app = ofdmRSMAFDMALive(ContinuousUE=true);` Оставьте «IQ-модель» |
-
-В окне RSMA режим IQ использует 32 символа DATA. Для 256 используйте код выше.
-
-## Модели с MEX
-
-Нужны C++17 и Communications Toolbox Support
-Package for Analog Devices ADALM-PLUTO Radio с libiio. Выполните `mex -setup C++`
-и соберите оба модуля один раз на этом ПК.
+1. Установите MATLAB R2024b (Windows x64), Communications Toolbox, Signal
+   Processing Toolbox и **Communications Toolbox Support Package for Analog
+   Devices ADALM-PLUTO Radio** с libiio. Для RSMA и тестов нужен 5G Toolbox.
+2. Выполните `gh repo clone temaSW/ofdm-mimo-matlab`. Откройте корень
+   проекта в MATLAB. Каждый сеанс начинайте с `setup`.
+3. Для 1–2 SDR выберите компилятор C++17 через `mex -setup C++` и соберите MEX.
+   Для [трёх SDR](#три-e316) пропустите сборку и установите MEX стенда.
 
 ```matlab
 cc = "";
@@ -88,41 +30,122 @@ sdr.buildNativeTransport(CompilerPath=cc);
 sdr.buildNativeTransport(Component="nativeUSBTrace",CompilerPath=cc);
 ```
 
-Для явного выбора MinGW задайте `MW_MINGW64_LOC` с корнем MinGW
-и замените первую строку на `cc = fullfile(getenv('MW_MINGW64_LOC'),'bin','g++.exe');`.
+Если MinGW задан через `MW_MINGW64_LOC`, замените первую строку на
+`cc = fullfile(getenv('MW_MINGW64_LOC'),'bin','g++.exe');`.
 
-- **MIMO 2×2** в модели — `app = ofdmMIMOLive(sdr.ofdm.mimoRealtimeConfig(),RememberSettings=false);`
-- **RSMA MockIQ** — возьмите `c` из примера DATA 256. Подготовка десяти
-  процессов MATLAB может занять несколько минут, сам обмен длится 3 с.
+Сверьте `Serial` с платами. Поиск по USB не включает передачу.
 
 ```matlab
-c.Fast.UseNativeMock = true;
-c.Fast.MockIQ = true;
-out = ofdmMUFastBench(c);
-assert(strlength(out.Error)==0,out.Error)
-disp(out.metrics.RSMA)
+radios = sdr.scanNativeUSB();
+disp(struct2table(radios))
 ```
 
-## Если нужен стенд
-
-`ofdmLive()` без `Source` выбирает радио. До **Старт** сверьте модель, прошивку,
-серийные номера, частоты и подключение. Для прямого кабеля TX gain ≤ −40 дБ,
-цифровой пик ≤ 0,2. Для антенн явно задайте `Radio.Connection="antennas"`.
-
-В MIMO выберите устройства в настройках. Для поиска по светодиоду нужен
-`SDR_CONSOLE_PASSWORD`. Пара SISO FDD — `ofdmFDDLive(sdr.ofdm.fddConfig(txSerial,rxSerial))`
-с номерами без `sn:`. Для MU на трёх ANTSDR E316 нужен `ofdmMUThreeRadioLive(cfg)`
-с проверенным профилем, библиотеками и результатом квалификации.
-
-Аппаратная RSMA FDMA требует проверенной тройки E316 Rev.C с прошивкой
-v0.38-dirty. `SDR_FDMA_PROFILE` задаёт MAT с `cfg` рядом с каталогами
-`mu_runtime_libusb130` и `mu_runtime_fdma_async`. Для v10 в окне RF выберите
-«Защита Private + доли Common · v10». Файлы стенда в репозиторий не входят.
-
-## Самопроверка без SDR
+Для 1–2 SDR введите `Serial` передатчика DATA без `sn:`.
 
 ```matlab
-setup
-results = runtests('tests');
-assertSuccess(results)
+a = string(input('Serial A: ','s'));
 ```
+
+## Один SDR · OFDM
+
+```matlab
+cfg = sdr.ofdm.config("antennas");
+cfg.Radio.RadioID = "sn:" + a;
+cfg.Radio.RateConversion = "pluto";
+app = ofdmLive(cfg,Source="pluto",MaxSeconds=10);
+```
+
+На вкладке **Настройки OFDM и радио** сверьте частоту (по умолчанию 2482 МГц).
+Нажмите **Старт**. При приёме появятся созвездие и SNR.
+
+## Два E316 · SISO FDD или MIMO
+
+Введите `Serial` приёмника. Выберите один режим. DATA по умолчанию
+на 2482 МГц, обратная связь — на 2442 МГц.
+
+```matlab
+b = string(input('Serial B: ','s'));
+```
+
+**SISO FDD**
+
+```matlab
+pair = sdr.ofdm.fddConfig(a,b,Seconds=10);
+app = ofdmFDDLive(pair);
+```
+
+В общем окне нажмите **Старт пары**.
+
+**MIMO 2×2**
+
+```matlab
+cfg = sdr.ofdm.mimoRealtimeConfig();
+cfg.Mode = "pluto";
+cfg.Radio.RadioID = "sn:" + a;
+cfg.PeerRadioID = "sn:" + b;
+app = ofdmMIMOLive(cfg,RememberSettings=false);
+```
+
+Выберите **USB — локальные SDR** и **Оба на этом ПК**.
+На вкладке **Радио** сверьте номера и частоты, нажмите **Старт**.
+В обоих режимах проверяйте CRC на B и подтверждения ACK на A.
+
+## Три E316
+
+Файлы стенда не входят в репозиторий. После клонирования установите
+проверенный `nativeTransport.mexw64` в `src/+sdr/`. Рядом с MAT-профилем
+(переменная `cfg`) нужен каталог `mu_runtime_libusb130`, для RSMA ещё
+`mu_runtime_fdma_async` с `fdma-backend.json`. Выберите MAT и сверьте роли с USB.
+
+```matlab
+[f,d] = uigetfile('*.mat');
+assert(~isequal(f,0))
+profile = fullfile(d,f);
+s = load(profile,'cfg');
+disp(struct2table(s.cfg.Fast.Nodes.Devices))
+```
+
+### MU-MIMO
+
+Нужен допуск по измерению хвоста TX для этих плат, исходников, MEX и DLL.
+Допуск MU от 10.12.2026 не подходит для текущей сборки RSMA.
+
+```matlab
+cfg = sdr.ofdm.muFastThreeRadioFullConfig(s.cfg,DurationSeconds=5);
+cfg.Fast.RuntimeRoot = string(fullfile(d,'mu_runtime_libusb130'));
+cfg.Mode = "pluto";
+app = ofdmMUThreeRadioLive(cfg);
+```
+
+В окне **Настройки / SDR** укажите путь к MAT допуска и нажмите **Применить**.
+Выберите **USB / RF** → **Старт**. Проверьте DATA и ACK обоих UE.
+
+### RSMA FDMA с двумя абонентами
+
+**ContinuousUE, DATA 256** требует закреплённой тройки BS, UE1, UE2.
+
+```matlab
+setenv('SDR_FDMA_PROFILE',profile)
+app = ofdmRSMAFDMALive(ContinuousUE=true);
+```
+
+Выберите **RF · 3 SDR**, пару DL/UL (по умолчанию 2482/2462 МГц) и длительность, например 3 с.
+Смените v9 на **Защита Private + доли Common · v10**.
+До старта проверьте формат.
+
+```matlab
+c = app.RadioConfig();
+assert(sdr.ofdm.rsmaFrameLayout(c).WireVersion == 10)
+```
+
+Нажмите **Старт RF**. Подготовка может занять несколько минут.
+Проверьте CSI, статусы обоих UE и счётчики **CRC OK**.
+
+## Остановка
+
+Нажмите **Стоп** или **Stop**, для FDD — **Stop обоих**. Дождитесь
+освобождения SDR. Пауза фиксирует только просмотр. После RSMA
+генераторы TX LO остаются включёнными. Результаты MIMO, MU и RSMA
+сохраняются в `results/`.
+
+[Модели и тесты без радио](MODELS.md)
